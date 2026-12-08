@@ -1,4 +1,4 @@
-# TON Enhancement Proposals (TEPs)
+TON# TON Enhancement Proposals (TEPs)
 
 > :warning: **WARNING:** this proposal system is experimental now, the process is a subject to change.
 
