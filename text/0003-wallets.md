@@ -44,6 +44,8 @@ Historically, the TON ecosystem has widely used two mnemonic schemes, described 
 
 All schemes use the same BIP39 word list, but they differ in how the words are converted into entropy and then into Ed25519 private and public keys.
 
+For post-quantum keys derived from a multichain or native TON mnemonic, see [Post-Quantum Key Derivation for TON Wallets](./0000-post-quantum-key-derivation.md).
+
 ### 3.1 Multichain Mnemonic
 
 A multichain mnemonic uses:
