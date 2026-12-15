@@ -2,7 +2,7 @@
 - **title**: Post-Quantum Backup Commitments for TON Wallets
 - **status**: Draft
 - **type**: Core
-- **authors**: [EmelyanenkoK](https://github.com/EmelyanenkoK), [Victor S.](https://github.com/1IxI1)
+- **authors**: [Victor S.](https://github.com/1IxI1), [EmelyanenkoK](https://github.com/EmelyanenkoK)
 - **created**: 11.12.2026
 - **replaces**: -
 - **replaced by**: -
