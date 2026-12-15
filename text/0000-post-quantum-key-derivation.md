@@ -96,9 +96,9 @@ Deriving from the mnemonic root gives one key pair per scheme across wallet vers
 
 # Implementations
 
-[`@ton/crypto` 4.0.0](https://github.com/ton-org/ton-crypto/releases/tag/v4.0.0) implements both seed derivations: `deriveMlDsa44Seed` and `deriveSlhDsaSha2_192sSeed` take the 64-byte mnemonic root as input.
+[`@ton/crypto` 4.0.0](https://github.com/ton-org/ton-crypto/releases/tag/v4.0.0) implements [seed derivation](https://github.com/ton-org/ton-crypto/blob/v4.0.0/src/mnemonic/mnemonic.ts#L131-L156) and [public-key generation](https://github.com/ton-org/ton-crypto/blob/v4.0.0/post-quantum.mjs#L1-L37) for both schemes. `deriveMlDsa44Seed` and `deriveSlhDsaSha2_192sSeed` take the 64-byte mnemonic root as input.
 
-[MyTonWallet PR #559](https://github.com/mytonwallet-org/mytonwallet/pull/559) shows [how the wallet derives both public keys](https://github.com/1IxI1/mytonwallet/blob/be84646eef9a97767dcc26684a15c31f2770610e/src/api/chains/ton/reserveKeys.ts#L18-L49) from either a native TON mnemonic or a BIP-39 seed.
+[MyTonWallet 26.12.2](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeys.ts#L20-L51) uses `@ton/crypto` to derive both public keys from either a native TON mnemonic or a BIP-39 seed. Its [native TON test](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeys.test.ts#L15-L20) reproduces both public-key hashes in the first vector above.
 
 # Unresolved questions
 
