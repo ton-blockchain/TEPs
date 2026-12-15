@@ -101,9 +101,9 @@ For mnemonic-based wallets, a future hard fork could instead allow recovery with
 
 # Implementations
 
-[MyTonWallet PR #559](https://github.com/mytonwallet-org/mytonwallet/pull/559) shows [how the wallet encodes the two commitments](https://github.com/1IxI1/mytonwallet/blob/be84646eef9a97767dcc26684a15c31f2770610e/src/api/chains/ton/reserveKeyBinding.ts#L8-L18) and [passes the message body and self-transfer amount to the transfer confirmation screen](https://github.com/1IxI1/mytonwallet/blob/be84646eef9a97767dcc26684a15c31f2770610e/src/components/main/sections/Warnings/ReserveKeysWarning.tsx#L122-L132).
+[MyTonWallet 26.12.2](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeyBinding.ts#L9-L34) encodes both commitments in an `RSVK` message and [sends it to the wallet's own address](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/global/actions/api/reserveKey.ts#L214-L222). It [checks for a matching publication](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/methods/reserveKeys.ts#L124-L144) using the hash of the message body it built locally.
 
-[Toncenter's indexer](https://github.com/toncenter/ton-indexer/blob/d3660bed1f2b08b5631a8a745602ebc781d29de4/indexer/indexer/events/blocks/create_pq_keys.py#L19-L51) classifies each publication as a `create_pq_keys` action (“Create post-quantum keys”).
+Toncenter [validates the message body](https://github.com/toncenter/ton-indexer/blob/d7720fc770cf8e428eda9042f53afaa9dfc0ceca/ton-index-worker/tondb-scanner/src/CreatePqKeys.h#L21-L56) and classifies each publication as a [`create_pq_keys` action](https://github.com/toncenter/ton-indexer/blob/d7720fc770cf8e428eda9042f53afaa9dfc0ceca/indexer/indexer/events/mch/specs/create_pq_keys.mch#L5-L27) (“Create post-quantum keys”). Its [`GET /api/v3/walletStates`](https://github.com/toncenter/ton-indexer/blob/d7720fc770cf8e428eda9042f53afaa9dfc0ceca/ton-index-go/main.go#L643-L674) endpoint sets `pq_keys_published` to `true` if the address has published at least one valid pair of commitments on that network. This flag does not say whether the commitments match the wallet's local keys.
 
 # Unresolved questions
 
