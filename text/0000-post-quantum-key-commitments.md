@@ -2,7 +2,7 @@
 - **title**: Post-Quantum Reserve Key Commitments
 - **status**: Draft
 - **type**: Core
-- **authors**: [Victor S.](https://github.com/1IxI1)
+- **authors**: [EmelyanenkoK](https://github.com/EmelyanenkoK), [Victor S.](https://github.com/1IxI1)
 - **created**: 11.12.2026
 - **replaces**: -
 - **replaced by**: -
