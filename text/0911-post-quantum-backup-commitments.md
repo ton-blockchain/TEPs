@@ -1,6 +1,6 @@
 - **TEP**: [911](https://github.com/ton-blockchain/TEPs/pull/622)
 - **title**: Post-Quantum Backup Commitments for TON Wallets
-- **status**: Draft
+- **status**: Active
 - **type**: Core
 - **authors**: [Victor S.](https://github.com/1IxI1), [EmelyanenkoK](https://github.com/EmelyanenkoK)
 - **created**: 11.12.2026
