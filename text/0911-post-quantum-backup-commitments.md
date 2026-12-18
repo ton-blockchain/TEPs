@@ -2,7 +2,7 @@
 - **title**: Post-Quantum Backup Commitments for TON Wallets
 - **status**: Active
 - **type**: Core
-- **authors**: [Victor S.](https://github.com/1IxI1), [EmelyanenkoK](https://github.com/EmelyanenkoK)
+- **authors**: [Victor S.](https://github.com/1IxI1)
 - **created**: 11.12.2026
 - **replaces**: -
 - **replaced by**: -
@@ -51,19 +51,25 @@ This backup mechanism excludes [TEP-3 §3.3 rotation accounts](./0003-wallets.md
 
 ### 1.2. Reserve key generation
 
-Derive each seed independently from the same `root`:
+Derive each seed independently from the same `root`, using the same `suffix` for both schemes.
+
+For native TON, `suffix` is the empty string.
+
+For BIP-39, wallets SHOULD use an account-specific `suffix` consisting of one ASCII space (`0x20`) followed by `m/44'/607'/{i}'`, where `{i}` is the TON account index in decimal without leading zeros, starting at `0`.
+
+Wallets MAY instead use an empty `suffix` if account separation is not required. In this case, accounts sharing the same mnemonic root derive identical reserve keys, making their publications linkable.
 
 ```text
-ml_seed  = PBKDF2-HMAC-SHA512(root, UTF8("TON ML-DSA-44 seed"), 100000, 32)
-slh_seed = PBKDF2-HMAC-SHA512(root, UTF8("TON SLH-DSA-SHA2-192s seed"), 100000, 72)
+ml_seed  = PBKDF2-HMAC-SHA512(root, UTF8("TON ML-DSA-44 seed" + suffix), 100000, 32)
+slh_seed = PBKDF2-HMAC-SHA512(root, UTF8("TON SLH-DSA-SHA2-192s seed" + suffix), 100000, 72)
 ```
 
-The arguments are the password, salt, iteration count and output length in bytes. Use the exact case-sensitive salts shown, with one ASCII space (`0x20`) between words and no quotes, terminating NUL or newline.
+The arguments are the password, salt, iteration count and output length in bytes. Use the exact case-sensitive salts shown, with one ASCII space (`0x20`) between words and no double quotes, terminating NUL or newline.
 
 - **ML-DSA-44:** pass all 32 bytes of `ml_seed` as `ξ` to `ML-DSA.KeyGen_internal` with the ML-DSA-44 parameters ([FIPS 204](https://doi.org/10.6028/NIST.FIPS.204)).
 - **SLH-DSA-SHA2-192s:** split `slh_seed` into three consecutive 24-byte strings: `SK.seed`, `SK.prf`, `PK.seed`, in that order. Pass them to `slh_keygen_internal` with the SHA2-192s parameters ([FIPS 205](https://doi.org/10.6028/NIST.FIPS.205)).
 
-No network, wallet address, subwallet ID or account index enters the derivation. All accounts sharing a root therefore derive the same two reserve key pairs.
+The network, wallet address and subwallet ID do not enter the derivation.
 
 ## 2. Compute the commitments
 
@@ -126,16 +132,19 @@ body_hash         = 14580f60e8ac59aa781df507237f422cdef57c9c3d083eaa0b1bfa31d65f
 
 ### 5.2. BIP-39
 
+This example uses the recommended account-specific suffix for index `0`.
+
 ```text
 mnemonic          = abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
 root              = 5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4
-ml_seed           = 878557e903aa7a036c87f4e711c82c01d6ed01bcba19614756756e30c14a8e0e
-slh_seed          = 737f7c17728b93f2ef656f93a02b0dadc12bc93cedc41a5f07f89a720405e5a7f287009bed2207cb62a660f7b90bd14f46ee86285b44bf222949bd8b9b9ab4eb93d4db7d37089e49
-ml_pk_sha512      = 10ca18156b16ab075748d5c04c8300adb310a5b45a0eae89e8130f9b6b0f5587e7f0a21b7030d1778acd9005681f33c6917ce5c900d3324a6551fd38557d92fd
-slh_pk_sha512     = 1985754105a0edeb39db987d14555c827ba6b5d0a6fc610efb82d4791b55582a400bdbb6291f75ac5dae155500593aad688ea7200197212a0157f733d8c8a608
+account_index     = 0
+ml_seed           = eda6003fa32c434983f22087f31b86e91380e54e18b29614fa3f180f6a7e95d1
+slh_seed          = b338f43b00d2e618a4b98af1a362339043c1167656032e366232be894049c5d6f8e49c63f19d12a6105ecaa9b3f07a278710d327a413b100ccc8c4c8e9c67b0d2a4ff839834b55d6
+ml_pk_sha512      = 7e75f3e9909dff13ab44cc251ca52dc69e6eac500bd38dc4295244af6046ce6f42fba9d9972d47dbbc716c6af730b2f3c2cf6f994470e07d3f9355f14abbe98d
+slh_pk_sha512     = ebde6732769a82e5269a38ea0facad4a6813aac5f498a58cabba440a792c50e6c559b1441e4c897073b3203a87570a23d45253e655a27a718c5083a10d6ca300
 wallet            = 0:47caefa86550c7458435fab2a51aaa47cb9c80a9a9cf062ac440d30d3a67c72e
 network_global_id = -239
-body_hash         = e2182ab64636d6663b97883ea52934e91717aa9a6b5e4b0173ed373d872e738d
+body_hash         = 2d56c46b6cb090f8521274bab64442a026749696ae40cc7088b1153f42a8c8be
 ```
 
 # Drawbacks
@@ -148,7 +157,7 @@ An on-chain record shows which hashes an account emitted. It does not prove poss
 
 # Rationale and alternatives
 
-- **Existing mnemonic.** Deriving from the root lets the owner reproduce both keys from the existing backup across wallet versions. Including an account index would give independent keys per account but would also require that index to reproduce the keys.
+- **Existing mnemonic.** Deriving from the root lets the owner reproduce both keys from the existing backup across wallet versions. For BIP-39, the recommended suffix separates reserve keys by account.
 - **Separate salts.** Reusing the same PBKDF2 salt with the same root and iteration count would make the 32-byte seed a prefix of the 72-byte seed. The two salts also differ from `TON default seed`.
 - **Two commitments.** ML-DSA is lattice-based; SLH-DSA is hash-based. Publishing both leaves a future protocol free to choose. SHA-512 commits to each standard key encoding without putting a 1,312-byte ML-DSA public key or either signature on chain.
 - **Self-message.** Existing wallets can already authorize a transfer with a body. A registry would introduce a contract address and rules for updating its state. The self-message instead records exactly what the account emitted and when, using ordinary transaction history.
@@ -157,13 +166,13 @@ For mnemonic-based wallets, a future hard fork could instead allow recovery with
 
 # Prior art
 
-[TEP-3](./0003-wallets.md) and [TON wallet mnemonics](https://docs.ton.org/contracts/standard/wallets/mnemonics) describe the two input schemes. Ethereum's draft [ERC-8499](https://ercs.ethereum.org/ERCS/erc-8499) also derives hash-based keys from a BIP-39 seed before elliptic-curve derivation, but uses HKDF and includes an account index. Its keys are not interchangeable with these.
+[TEP-3](./0003-wallets.md) and [TON wallet mnemonics](https://docs.ton.org/contracts/standard/wallets/mnemonics) describe the two input schemes. Ethereum's draft [ERC-8499](https://ercs.ethereum.org/ERCS/erc-8499) also derives hash-based keys from a BIP-39 seed before elliptic-curve derivation, but uses HKDF instead of PBKDF2. Its keys are not interchangeable with these.
 
 [TON internal messages](https://docs.ton.org/foundations/messages/internal) provide the sender, destination and body used for recognition. Ethereum's proposed [Post-Quantum Recovery Registry](https://github.com/ethereum/ERCs/pull/2313) also lets accounts publish a commitment ahead of migration, using a registry contract. A TON wallet records its commitments in its own transaction history instead.
 
 # Implementations
 
-[`@ton/crypto` 4.0.0](https://github.com/ton-org/ton-crypto/releases/tag/v4.0.0) implements [seed derivation](https://github.com/ton-org/ton-crypto/blob/v4.0.0/src/mnemonic/mnemonic.ts#L131-L156) and [public-key generation](https://github.com/ton-org/ton-crypto/blob/v4.0.0/post-quantum.mjs#L1-L37) for both schemes. `deriveMlDsa44Seed` and `deriveSlhDsaSha2_192sSeed` take the 64-byte mnemonic root as input.
+[`@ton/crypto` 4.0.1](https://github.com/ton-org/ton-crypto/releases/tag/v4.0.1) implements [seed derivation](https://github.com/ton-org/ton-crypto/blob/v4.0.1/src/mnemonic/mnemonic.ts#L131-L156) and [public-key generation](https://github.com/ton-org/ton-crypto/blob/v4.0.1/post-quantum.mjs#L1-L37) for both schemes. `deriveMlDsa44Seed` and `deriveSlhDsaSha2_192sSeed` take the 64-byte mnemonic root as input.
 
 [MyTonWallet 26.12.2](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeys.ts#L20-L51) derives both public keys, [encodes the commitments](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeyBinding.ts#L9-L34) and [sends the message to the wallet's own address](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/global/actions/api/reserveKey.ts#L214-L222). It [checks for a matching publication](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/methods/reserveKeys.ts#L124-L144) using the hash of the message body it built locally. Its [native TON test](https://github.com/mytonwallet-org/mytonwallet/blob/v26.12.2/src/api/chains/ton/reserveKeys.test.ts#L8-L28) reproduces the commitments and body hash in §5.1.
 
