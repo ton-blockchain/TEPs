@@ -2,7 +2,7 @@
 - **title**: Token Data Standard
 - **status**: Active
 - **type**: Contract Interface
-- **authors**: [EmelyanenkoK](https://github.com/EmelyanenkoK), [Tolya](https://github.com/tolya-yanot)
+- **authors**: [EmelyanenkoK](https://github.com/EmelyanenkoK), [Anatolii Makosov](https://github.com/tolya-yanot)
 - **created**: 03.02.2022
 - **replaces**: -
 - **replaced by**: -
